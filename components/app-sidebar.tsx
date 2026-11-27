@@ -106,9 +106,9 @@ export function AppSidebar() {
               <p className="truncate text-sm font-medium text-sidebar-foreground">{user.name}</p>
               <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             </div>
-            {(user.role === "admin" || user.role === "superadmin") && (
+            {(user.role === "admin" || user.role === "superadmin" || user.role === "viewer") && (
               <Badge variant="secondary" className="shrink-0 text-[10px]">
-                {user.role === "superadmin" ? "Superadmin" : "Admin"}
+                {user.role === "superadmin" ? "Superadmin" : user.role === "viewer" ? "Visualizador" : "Admin"}
               </Badge>
             )}
           </div>

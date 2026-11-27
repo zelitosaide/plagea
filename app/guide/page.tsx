@@ -23,6 +23,7 @@ const ROLE_LABEL: Record<string, string> = {
   superadmin: "Superadmin",
   admin: "Admin",
   user: "Utilizador",
+  viewer: "Visualizador",
 }
 
 function SectionHeading({
@@ -142,6 +143,14 @@ export default function GuidePage() {
                     Papel ao nível da instituição: cria departamentos, vê e gere equipamento e amostras de
                     <em> todos</em> os departamentos, e é o único que atribui o departamento de um novo utilizador.
                     <span className="text-primary font-medium"> — é o seu papel actual.</span>
+                  </p>
+                </div>
+                <div className="flex gap-3 items-start">
+                  <Badge variant="secondary" className="mt-0.5 shrink-0">Visualizador</Badge>
+                  <p className="text-sm text-muted-foreground">
+                    Só consulta — vê equipamento e amostras de <em>todos</em> os departamentos, mas não pode
+                    adicionar, editar nem eliminar nada. Pensado para dar acesso a financiadores ou outras
+                    partes interessadas externas. Só o superadmin pode criar ou atribuir este papel.
                   </p>
                 </div>
               </div>

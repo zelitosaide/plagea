@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 
-export type UserRole = "superadmin" | "admin" | "user";
+export type UserRole = "superadmin" | "admin" | "user" | "viewer";
 
 export type SessionPayload = {
   sub: string;
@@ -65,7 +65,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
       typeof sub !== "string" ||
       typeof email !== "string" ||
       typeof name !== "string" ||
-      (role !== "superadmin" && role !== "admin" && role !== "user") ||
+      (role !== "superadmin" && role !== "admin" && role !== "user" && role !== "viewer") ||
       (departmentId !== null && typeof departmentId !== "string")
     ) {
       return null;
@@ -79,11 +79,12 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
 
 /**
  * Filtro de departamento a aplicar em qualquer consulta de dados
- * (equipamento, amostras, utilizadores): superadmin não tem restrição,
- * todos os outros só veem o seu próprio departamento.
+ * (equipamento, amostras, utilizadores): superadmin e viewer não têm
+ * restrição (visão institucional), todos os outros só veem o seu
+ * próprio departamento.
  */
 export function getDepartmentFilter(session: SessionPayload): Record<string, unknown> {
-  return session.role === "superadmin" ? {} : { departmentId: session.departmentId };
+  return session.role === "superadmin" || session.role === "viewer" ? {} : { departmentId: session.departmentId };
 }
 
 export async function hashPassword(password: string): Promise<string> {

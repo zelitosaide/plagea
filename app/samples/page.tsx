@@ -33,6 +33,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/confirm-dialog-provider";
+import { useAuth } from "@/hooks/use-auth";
 import { buildLocationCode } from "@/lib/equipment-types";
 import { getPageNumbers } from "@/lib/utils";
 
@@ -66,6 +67,8 @@ export default function SamplesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const confirmDialog = useConfirm();
+  const { user } = useAuth();
+  const isViewer = user?.role === "viewer";
 
   const [samples, setSamples] = useState<Sample[]>([]);
   const [equipmentList, setEquipmentList] = useState<EquipmentOption[]>([]);
@@ -327,9 +330,11 @@ export default function SamplesPage() {
             </button>
           )}
         </div>
-        <Link href={`/samples/add?from=${returnTo}`}>
-          <Button className="gap-2">Adicionar Nova Amostra</Button>
-        </Link>
+        {!isViewer && (
+          <Link href={`/samples/add?from=${returnTo}`}>
+            <Button className="gap-2">Adicionar Nova Amostra</Button>
+          </Link>
+        )}
       </div>
 
         {/* Search and Filters */}
@@ -548,18 +553,22 @@ export default function SamplesPage() {
                               <Eye className="h-4 w-4" />
                             </Button>
                           </Link>
-                          <Link href={`/samples/edit/${sample._id}?from=${returnTo}`}>
-                            <Button variant="outline" size="sm">
-                              <Edit className="h-4 w-4" />
+                          {!isViewer && (
+                            <Link href={`/samples/edit/${sample._id}?from=${returnTo}`}>
+                              <Button variant="outline" size="sm">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </Link>
+                          )}
+                          {!isViewer && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteSample(sample)}
+                            >
+                              <Trash2 className="h-4 w-4" />
                             </Button>
-                          </Link>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeleteSample(sample)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          )}
                         </div>
                       </div>
                     </div>

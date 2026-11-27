@@ -108,10 +108,10 @@ export async function GET(request: NextRequest) {
       equipmentCode: sample.equipmentCode,
     })
 
-    // Visão institucional: só para superadmin, comparação entre todos os
-    // departamentos.
+    // Visão institucional: superadmin e viewer (ambos sem restrição de
+    // departamento), comparação entre todos os departamentos.
     let departmentComparison: unknown[] | undefined
-    if (auth.session.role === "superadmin") {
+    if (auth.session.role === "superadmin" || auth.session.role === "viewer") {
       const departments = await auth.db.collection("departments").find().toArray()
       departmentComparison = await Promise.all(
         departments.map(async (dept) => {

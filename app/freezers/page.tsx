@@ -13,6 +13,7 @@ import { toast } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EQUIPMENT_TYPE_LIST, getEquipmentTypeConfig, type EquipmentType } from "@/lib/equipment-types"
 import { getPageNumbers } from "@/lib/utils"
+import { useAuth } from "@/hooks/use-auth"
 
 type Freezer = {
   _id: string
@@ -34,6 +35,8 @@ export default function FreezersPage() {
   const [typeFilter, setTypeFilter] = useState<EquipmentType | "all">("all")
   const itemsPerPage = 6
   const router = useRouter()
+  const { user } = useAuth()
+  const isViewer = user?.role === "viewer"
 
   const filteredFreezers = useMemo(
     () => (typeFilter === "all" ? freezers : freezers.filter((f) => f.type === typeFilter)),
@@ -128,9 +131,11 @@ export default function FreezersPage() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Gestão de Equipamentos</h1>
           <p className="text-sm text-muted-foreground mt-1">Monitorar e gerenciar congeladores, arquivos de blocos e arquivos de lâminas</p>
         </div>
-        <Link href="/freezers/add">
-          <Button>Adicionar Novo Equipamento</Button>
-        </Link>
+        {!isViewer && (
+          <Link href="/freezers/add">
+            <Button>Adicionar Novo Equipamento</Button>
+          </Link>
+        )}
       </div>
 
       {/* Overview */}
@@ -219,9 +224,11 @@ export default function FreezersPage() {
                     : "Experimente outro filtro de tipo, ou adicione um novo equipamento."}
                 </p>
               </div>
-              <Link href="/freezers/add">
-                <Button className="mt-2">Adicionar Novo Equipamento</Button>
-              </Link>
+              {!isViewer && (
+                <Link href="/freezers/add">
+                  <Button className="mt-2">Adicionar Novo Equipamento</Button>
+                </Link>
+              )}
             </CardContent>
           </Card>
         ) : (
@@ -287,11 +294,13 @@ export default function FreezersPage() {
                       <Package className="h-4 w-4 mr-2" />
                       Visualizar Amostras
                     </Button>
-                    <Link href={`/freezers/settings/${freezer._id}`}>
-                      <Button variant="outline" size="sm">
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                    </Link>
+                    {!isViewer && (
+                      <Link href={`/freezers/settings/${freezer._id}`}>
+                        <Button variant="outline" size="sm">
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </CardContent>
               </Card>

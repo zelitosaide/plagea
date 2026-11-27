@@ -42,7 +42,7 @@ import { toast } from "sonner"
 import { useAuth } from "@/hooks/use-auth"
 import { useConfirm } from "@/components/confirm-dialog-provider"
 
-type UserRole = "superadmin" | "admin" | "user"
+type UserRole = "superadmin" | "admin" | "user" | "viewer"
 
 type AdminUser = {
   _id: string
@@ -81,6 +81,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
   superadmin: "Superadmin",
   admin: "Administrador",
   user: "Utilizador",
+  viewer: "Visualizador",
 }
 
 export default function AdminUsersPage() {
@@ -353,11 +354,12 @@ export default function AdminUsersPage() {
                     <SelectItem value="user">Utilizador</SelectItem>
                     <SelectItem value="admin">Administrador</SelectItem>
                     {isSuperAdmin && <SelectItem value="superadmin">Superadmin</SelectItem>}
+                    {isSuperAdmin && <SelectItem value="viewer">Visualizador</SelectItem>}
                   </SelectContent>
                 </Select>
               </div>
 
-              {isSuperAdmin && form.role !== "superadmin" && (
+              {isSuperAdmin && form.role !== "superadmin" && form.role !== "viewer" && (
                 <div className="space-y-2">
                   <Label>Departamento</Label>
                   <Select

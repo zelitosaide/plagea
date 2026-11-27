@@ -33,14 +33,26 @@ export async function POST(request: NextRequest) {
     // Um admin de departamento só cria utilizadores (user/admin) dentro do
     // seu próprio departamento; só o superadmin escolhe o departamento e
     // pode criar outro superadmin.
-    let role: "superadmin" | "admin" | "user" = "user";
+    let role: "superadmin" | "admin" | "user" | "viewer" = "user";
     let departmentId: string | null = auth.session.departmentId;
 
     if (isSuperAdmin) {
-      role = body.role === "superadmin" ? "superadmin" : body.role === "admin" ? "admin" : "user";
-      departmentId = role === "superadmin" ? null : typeof body.departmentId === "string" ? body.departmentId : null;
+      role =
+        body.role === "superadmin"
+          ? "superadmin"
+          : body.role === "viewer"
+            ? "viewer"
+            : body.role === "admin"
+              ? "admin"
+              : "user";
+      departmentId =
+        role === "superadmin" || role === "viewer"
+          ? null
+          : typeof body.departmentId === "string"
+            ? body.departmentId
+            : null;
 
-      if (role !== "superadmin" && !departmentId) {
+      if (role !== "superadmin" && role !== "viewer" && !departmentId) {
         return NextResponse.json({ error: "Departamento é obrigatório para este papel" }, { status: 400 });
       }
     } else {

@@ -193,7 +193,9 @@ function yAxisWidth(labels: string[], min = 90, max = 260): number {
 
 export default function ReportsPage() {
   const { user } = useAuth()
-  const isSuperAdmin = user?.role === "superadmin"
+  // Superadmin e Visualizador vêem ambos todos os departamentos, por isso
+  // ambos têm acesso à comparação institucional (ver app/api/reports/route.ts).
+  const isSuperAdmin = user?.role === "superadmin" || user?.role === "viewer"
 
   const [data, setData] = useState<ReportData | null>(null)
   const [loading, setLoading] = useState(true)

@@ -29,6 +29,7 @@ import {
   Link2,
 } from "lucide-react";
 import { buildLocationCode, formatPositions, getEquipmentTypeConfig } from "@/lib/equipment-types";
+import { useAuth } from "@/hooks/use-auth";
 
 type Sample = {
   _id: string;
@@ -65,6 +66,8 @@ export default function SampleDetailPage({ params }: { params: Promise<{ id: str
   const router = useRouter();
   const searchParams = useSearchParams();
   const confirmDialog = useConfirm();
+  const { user } = useAuth();
+  const isViewer = user?.role === "viewer";
 
   // "from" vem da lista (ver app/samples/page.tsx) com o URL exacto —
   // página/filtro — a que "voltar" deve regressar. Sem isto, cai-se de
@@ -218,16 +221,20 @@ export default function SampleDetailPage({ params }: { params: Promise<{ id: str
             {copied === "link" ? <Check className="h-4 w-4 text-primary" /> : <Link2 className="h-4 w-4" />}
             {copied === "link" ? "Link copiado!" : "Copiar Link"}
           </Button>
-          <Link href={`/samples/edit/${sample._id}${from ? `?from=${encodeURIComponent(from)}` : ""}`}>
-            <Button variant="outline" className="flex items-center gap-2">
-              <Edit className="h-4 w-4" />
-              Editar
+          {!isViewer && (
+            <Link href={`/samples/edit/${sample._id}${from ? `?from=${encodeURIComponent(from)}` : ""}`}>
+              <Button variant="outline" className="flex items-center gap-2">
+                <Edit className="h-4 w-4" />
+                Editar
+              </Button>
+            </Link>
+          )}
+          {!isViewer && (
+            <Button variant="destructive" onClick={handleDelete} className="flex items-center gap-2">
+              <Trash2 className="h-4 w-4" />
+              Eliminar
             </Button>
-          </Link>
-          <Button variant="destructive" onClick={handleDelete} className="flex items-center gap-2">
-            <Trash2 className="h-4 w-4" />
-            Eliminar
-          </Button>
+          )}
         </div>
       </div>
 

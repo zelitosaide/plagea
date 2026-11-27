@@ -18,6 +18,9 @@ export async function proxy(request: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
+    if (session.role === "viewer" && request.method !== "GET") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     if (pathname.startsWith("/api/departments") && session.role !== "superadmin") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

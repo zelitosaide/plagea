@@ -7,7 +7,7 @@ type AuthUser = {
   id: string
   name: string
   email: string
-  role: "superadmin" | "admin" | "user"
+  role: "superadmin" | "admin" | "user" | "viewer"
   departmentId: string | null
 }
 

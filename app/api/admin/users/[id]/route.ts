@@ -32,18 +32,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       update.name = body.name.trim();
     }
 
-    const allowedRoles = isSuperAdmin ? ["superadmin", "admin", "user"] : ["admin", "user"];
+    const allowedRoles = isSuperAdmin ? ["superadmin", "admin", "user", "viewer"] : ["admin", "user"];
     if (allowedRoles.includes(body.role)) {
       if (body.role !== "admin" && body.role !== "superadmin" && id === auth.session.sub) {
         return NextResponse.json({ error: "Não pode remover o seu próprio papel de administrador" }, { status: 400 });
       }
       update.role = body.role;
-      if (body.role === "superadmin") {
+      if (body.role === "superadmin" || body.role === "viewer") {
         update.departmentId = null;
       }
     }
 
-    if (isSuperAdmin && typeof body.departmentId === "string" && update.role !== "superadmin") {
+    if (
+      isSuperAdmin &&
+      typeof body.departmentId === "string" &&
+      update.role !== "superadmin" &&
+      update.role !== "viewer"
+    ) {
       update.departmentId = body.departmentId;
     }
 
